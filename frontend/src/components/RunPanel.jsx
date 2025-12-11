@@ -14,6 +14,8 @@ import {
     Card,
     CardContent,
     Grid,
+    Chip,
+    Avatar,
 } from "@mui/material";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
@@ -60,7 +62,6 @@ const RunPanel = ({
         setError(null);
 
         try {
-            // Call pre-run handler (for encoding, etc.)
             let params = {
                 features,
                 k,
@@ -75,7 +76,6 @@ const RunPanel = ({
                 params = await onBeforeRun(params);
             }
 
-            // Then run clustering with potentially updated features
             const response = await clusteringAPI.runKMeans(params);
 
             if (response.data.status === "success") {
@@ -102,17 +102,21 @@ const RunPanel = ({
             size: c.size,
         })) || [];
 
+    // =====================================================================
+    // CẬP NHẬT: Sử dụng bảng màu chuẩn D3 (Category10)
+    // Các màu này sẽ khớp với biểu đồ mặc định (Blue, Orange, Green, Red...)
+    // =====================================================================
     const clusterColors = [
-        "#FF6B6B",
-        "#4ECDC4",
-        "#45B7D1",
-        "#FFA07A",
-        "#98D8C8",
-        "#F7DC6F",
-        "#BB8FCE",
-        "#85C1E2",
-        "#F8B88B",
-        "#A9DFBF",
+        "#1f77b4", // Blue (Cụm 0)
+        "#ff7f0e", // Orange (Cụm 1)
+        "#2ca02c", // Green (Cụm 2)
+        "#d62728", // Red
+        "#9467bd", // Purple
+        "#8c564b", // Brown
+        "#e377c2", // Pink
+        "#7f7f7f", // Gray
+        "#bcbd22", // Olive
+        "#17becf", // Cyan
     ];
 
     return (
@@ -175,21 +179,111 @@ const RunPanel = ({
                             {/* D3 Cluster Visualization */}
                             {results.pca && scatterData.length > 0 && (
                                 <Grid item xs={12}>
-                                    <ClusterVisualizationD3
-                                        data={results.pca.X_pca.map(
-                                            (point, idx) => [
-                                                point[0],
-                                                point[1],
-                                                results.labels[idx],
-                                            ]
-                                        )}
-                                        centroids={
-                                            results.pca.centroids_pca ||
-                                            results.centroids
-                                        }
-                                        width={800}
-                                        height={500}
-                                    />
+                                    <Paper
+                                        sx={{
+                                            p: 2,
+                                            bgcolor: "#1E1E1E",
+                                            border: "1px solid #333",
+                                        }}
+                                    >
+                                        <Typography
+                                            variant="subtitle2"
+                                            sx={{ mb: 2, textAlign: "center" }}
+                                        >
+                                            Trực Quan Hóa Cụm (PCA 2D)
+                                        </Typography>
+
+                                        {/* Component biểu đồ D3 */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                justifyContent: "center",
+                                            }}
+                                        >
+                                            <ClusterVisualizationD3
+                                                data={results.pca.X_pca.map(
+                                                    (point, idx) => [
+                                                        point[0],
+                                                        point[1],
+                                                        results.labels[idx],
+                                                    ]
+                                                )}
+                                                centroids={
+                                                    results.pca.centroids_pca ||
+                                                    results.centroids
+                                                }
+                                                width={800}
+                                                height={500}
+                                            />
+                                        </Box>
+
+                                        {/* PHẦN CHÚ THÍCH (LEGEND) */}
+                                        <Box
+                                            sx={{
+                                                mt: 3,
+                                                pt: 2,
+                                                borderTop: "1px solid #333",
+                                            }}
+                                        >
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "#999",
+                                                    display: "block",
+                                                    mb: 1,
+                                                    textAlign: "center",
+                                                }}
+                                            >
+                                                Chú thích các cụm:
+                                            </Typography>
+                                            <Stack
+                                                direction="row"
+                                                flexWrap="wrap"
+                                                justifyContent="center"
+                                                spacing={1}
+                                                useFlexGap
+                                            >
+                                                {results.cluster_info.map(
+                                                    (cluster) => {
+                                                        const color =
+                                                            clusterColors[
+                                                                cluster.cluster_id %
+                                                                    clusterColors.length
+                                                            ];
+                                                        return (
+                                                            <Chip
+                                                                key={
+                                                                    cluster.cluster_id
+                                                                }
+                                                                avatar={
+                                                                    <Avatar
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                color,
+                                                                            width: 24,
+                                                                            height: 24,
+                                                                            border: "1px solid rgba(255,255,255,0.2)",
+                                                                        }}
+                                                                    >
+                                                                        {" "}
+                                                                    </Avatar>
+                                                                }
+                                                                label={`Cụm ${cluster.cluster_id}`}
+                                                                variant="outlined"
+                                                                sx={{
+                                                                    color: "#fff",
+                                                                    borderColor:
+                                                                        "#444",
+                                                                    backgroundColor:
+                                                                        "rgba(255,255,255,0.05)",
+                                                                }}
+                                                            />
+                                                        );
+                                                    }
+                                                )}
+                                            </Stack>
+                                        </Box>
+                                    </Paper>
                                 </Grid>
                             )}
 
@@ -200,6 +294,7 @@ const RunPanel = ({
                                         sx={{
                                             backgroundColor: "#1E1E1E",
                                             border: "1px solid #333",
+                                            height: "100%",
                                         }}
                                     >
                                         <CardContent>
@@ -243,11 +338,12 @@ const RunPanel = ({
 
                             {/* Cluster Statistics */}
                             {results.cluster_info && (
-                                <Grid item xs={12}>
+                                <Grid item xs={12} md={6}>
                                     <Card
                                         sx={{
                                             backgroundColor: "#1E1E1E",
                                             border: "1px solid #333",
+                                            height: "100%",
                                         }}
                                     >
                                         <CardContent>
@@ -255,9 +351,15 @@ const RunPanel = ({
                                                 variant="subtitle2"
                                                 sx={{ mb: 2 }}
                                             >
-                                                Thống Kê Cụm
+                                                Thống Kê Chi Tiết
                                             </Typography>
-                                            <Box sx={{ overflowX: "auto" }}>
+                                            <Box
+                                                sx={{
+                                                    overflowX: "auto",
+                                                    maxHeight: 300,
+                                                    overflowY: "auto",
+                                                }}
+                                            >
                                                 {results.cluster_info.map(
                                                     (cluster) => (
                                                         <Box
@@ -272,34 +374,53 @@ const RunPanel = ({
                                                                         cluster.cluster_id %
                                                                             clusterColors.length
                                                                     ],
-                                                                backgroundImage: `linear-gradient(135deg, ${
-                                                                    clusterColors[
-                                                                        cluster.cluster_id %
-                                                                            clusterColors.length
-                                                                    ]
-                                                                }44 0%, transparent 100%)`,
+                                                                backgroundImage: `linear-gradient(135deg, rgba(0,0,0,0.2) 0%, transparent 100%)`,
                                                                 borderRadius: 1,
-                                                                border: `1px solid ${
-                                                                    clusterColors[
-                                                                        cluster.cluster_id %
-                                                                            clusterColors.length
-                                                                    ]
-                                                                }`,
+                                                                border: `1px solid rgba(255,255,255,0.1)`,
+                                                                color: "#fff", // Đổi text sang màu trắng cho dễ đọc trên nền đậm
                                                             }}
                                                         >
-                                                            <Typography variant="subtitle3">
+                                                            <Typography
+                                                                variant="subtitle2"
+                                                                sx={{
+                                                                    fontWeight:
+                                                                        "bold",
+                                                                }}
+                                                            >
                                                                 Cụm{" "}
                                                                 {
                                                                     cluster.cluster_id
                                                                 }
                                                             </Typography>
-                                                            <Typography variant="caption">
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    display:
+                                                                        "block",
+                                                                }}
+                                                            >
                                                                 Kích Thước:{" "}
-                                                                {cluster.size} |
-                                                                Khoảng Cách TB:{" "}
-                                                                {cluster.avg_distance?.toFixed(
-                                                                    2
-                                                                )}
+                                                                <strong>
+                                                                    {
+                                                                        cluster.size
+                                                                    }
+                                                                </strong>{" "}
+                                                                mẫu
+                                                            </Typography>
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    display:
+                                                                        "block",
+                                                                }}
+                                                            >
+                                                                Khoảng cách
+                                                                trung bình:{" "}
+                                                                <strong>
+                                                                    {cluster.avg_distance?.toFixed(
+                                                                        2
+                                                                    )}
+                                                                </strong>
                                                             </Typography>
                                                         </Box>
                                                     )

@@ -8,10 +8,6 @@ import {
     Alert,
     Paper,
     Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
 } from "@mui/material";
 import UploadPanel from "../components/UploadPanel";
 import ElbowPanel from "../components/ElbowPanel";

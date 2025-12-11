@@ -1,9 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 import io
-import pandas as pd
-from typing import List, Dict, Any
-import json
+from typing import List
 
 from app.schemas import (
     UploadResponse, ElbowRequest, ElbowResponse,

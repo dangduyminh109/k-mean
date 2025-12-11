@@ -32,7 +32,6 @@ const UploadPanel = ({ onUploadSuccess, onSelectedFeaturesChange }) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // Check file size (warn if > 50MB)
         const fileSizeMB = file.size / (1024 * 1024);
         if (fileSizeMB > 50) {
             setError(
@@ -42,7 +41,6 @@ const UploadPanel = ({ onUploadSuccess, onSelectedFeaturesChange }) => {
             );
         }
 
-        // Create abort controller for this upload
         const controller = new AbortController();
         setAbortController(controller);
         setLoading(true);
@@ -58,7 +56,7 @@ const UploadPanel = ({ onUploadSuccess, onSelectedFeaturesChange }) => {
                 onSelectedFeaturesChange?.(
                     response.data.data.numeric_columns || [],
                     []
-                ); // numeric features, categorical features
+                );
             }
         } catch (err) {
             let errorMsg = err.message || "Upload failed";
@@ -92,7 +90,6 @@ const UploadPanel = ({ onUploadSuccess, onSelectedFeaturesChange }) => {
 
         setSelectedFeatures(newSelectedFeatures);
 
-        // Separate numeric and categorical
         const numericFeatures = newSelectedFeatures.filter((f) =>
             uploadedData.numeric_columns?.includes(f)
         );
@@ -103,7 +100,6 @@ const UploadPanel = ({ onUploadSuccess, onSelectedFeaturesChange }) => {
         try {
             onSelectedFeaturesChange?.(numericFeatures, categoricalFeatures);
         } catch (err) {
-            // Prevent any unexpected error from bubbling to UI interactions
             console.error("Error in onSelectedFeaturesChange:", err);
         }
     };

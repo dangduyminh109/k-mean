@@ -49,7 +49,7 @@ def demonstrate_encoding():
     print()
     
     # Create sample data
-    print("1️⃣  CREATING SAMPLE DATA")
+    print("CREATING SAMPLE DATA")
     print("-" * 80)
     df = create_sample_data()
     print(f"Created DataFrame with {df.shape[0]} rows and {df.shape[1]} columns")
@@ -59,13 +59,13 @@ def demonstrate_encoding():
     print()
     
     # Show data types
-    print("2️⃣  DATA TYPES ANALYSIS")
+    print("DATA TYPES ANALYSIS")
     print("-" * 80)
     print(df.dtypes)
     print()
     
     # Analyze features
-    print("3️⃣  ANALYZING CATEGORICAL FEATURES")
+    print("ANALYZING CATEGORICAL FEATURES")
     print("-" * 80)
     encoder = FeatureEncoder(max_categories_label_encoding=10)
     analysis = encoder.analyze(df)
@@ -86,7 +86,7 @@ def demonstrate_encoding():
         print()
     
     # Encode data
-    print("4️⃣  ENCODING DATA")
+    print("ENCODING DATA")
     print("-" * 80)
     encoded_df, mapping_dict, summary = encode_dataframe_for_clustering(df, max_categories=10)
     
@@ -101,7 +101,7 @@ def demonstrate_encoding():
     print()
     
     # Show mapping
-    print("5️⃣  ENCODING MAPPINGS")
+    print("ENCODING MAPPINGS")
     print("-" * 80)
     for col, mapping in mapping_dict.items():
         print(f"Column: {col}")
@@ -116,7 +116,7 @@ def demonstrate_encoding():
         print()
     
     # Show encoded data
-    print("6️⃣  ENCODED DATA (first 5 rows)")
+    print("ENCODED DATA (first 5 rows)")
     print("-" * 80)
     print(encoded_df.head())
     print()
@@ -124,13 +124,13 @@ def demonstrate_encoding():
     print()
     
     # Show data types after encoding
-    print("7️⃣  ENCODED DATA TYPES")
+    print("ENCODED DATA TYPES")
     print("-" * 80)
     print(encoded_df.dtypes)
     print()
     
     print("=" * 80)
-    print("✅ ENCODING COMPLETE - All data ready for K-Means clustering!")
+    print("ENCODING COMPLETE - All data ready for K-Means clustering!")
     print("=" * 80)
     
     return df, encoded_df, mapping_dict
@@ -170,7 +170,7 @@ def demonstrate_transform():
     print(df_new_encoded.head(3))
     print()
     
-    print("✅ New data successfully transformed using fitted encoder!")
+    print("New data successfully transformed using fitted encoder!")
     print("=" * 80)
 
 

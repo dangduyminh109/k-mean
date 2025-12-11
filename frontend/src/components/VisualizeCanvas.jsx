@@ -1,16 +1,5 @@
-import React, { useRef, useEffect, useState } from "react";
-import {
-    Box,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-    Stack,
-} from "@mui/material";
+import { useRef, useEffect, useState } from "react";
+import { Box, Paper, Typography } from "@mui/material";
 
 const VisualizeCanvas = ({ points, centroids, labels }) => {
     const canvasRef = useRef(null);

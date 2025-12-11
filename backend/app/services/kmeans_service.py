@@ -3,8 +3,8 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
-from sklearn.metrics import silhouette_score, silhouette_samples
-from typing import Tuple, List, Dict, Any
+from sklearn.metrics import silhouette_score
+from typing import List, Dict, Any
 
 
 class KMeansService:
